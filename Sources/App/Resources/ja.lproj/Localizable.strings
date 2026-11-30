@@ -123,6 +123,7 @@
 "Instructions sent to the agent" = "エージェントに送った指示";
 "Keep both" = "両方残す";
 "Keep editing" = "編集を続ける";
+"Keep monitoring while the screen is off" = "画面がオフの間も監視を続ける";
 "Kept both" = "両方を残しました";
 "Keychain error: %@" = "Keychain エラー：%@";
 "Last check" = "前回の確認";
@@ -191,6 +192,7 @@
 "Orca repository %@ was not found" = "Orca リポジトリ %@ が見つかりません";
 "Orca repository (%@)" = "Orca のリポジトリ（%@）";
 "Orca started the agent as a chat instead of a terminal" = "Orca がエージェントをターミナルではなくチャットとして起動しました";
+"Otherwise checks stop while the display sleeps and catch up when it wakes" = "オフの場合は、画面がオフの間は確認を止め、画面が戻ったときにまとめて確認します";
 "Otherwise only requests that arrive from now on are handled, so old requests don't start agents all at once" = "オフの場合は、今後届く依頼だけが対象になるため、古い依頼で一斉にエージェントが起動することはありません";
 "Overwrite" = "上書き";
 "Overwritten" = "上書きしました";

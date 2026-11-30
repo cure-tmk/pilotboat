@@ -9,6 +9,7 @@ public struct GeneralSettings: Codable, Hashable, Sendable {
     public var includeTeamReviewRequests: Bool = false
     public var excludedActors: [String] = ["dependabot[bot]"]
     public var notificationsEnabled: Bool = true
+    public var monitorWhileScreenOff: Bool = false
 
     public init() {}
 
@@ -23,6 +24,7 @@ public struct GeneralSettings: Codable, Hashable, Sendable {
         includeTeamReviewRequests = try c.decodeIfPresent(Bool.self, forKey: .includeTeamReviewRequests) ?? d.includeTeamReviewRequests
         excludedActors = try c.decodeIfPresent([String].self, forKey: .excludedActors) ?? d.excludedActors
         notificationsEnabled = try c.decodeIfPresent(Bool.self, forKey: .notificationsEnabled) ?? d.notificationsEnabled
+        monitorWhileScreenOff = try c.decodeIfPresent(Bool.self, forKey: .monitorWhileScreenOff) ?? d.monitorWhileScreenOff
     }
 }
 

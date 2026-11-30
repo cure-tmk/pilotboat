@@ -25,6 +25,10 @@ struct GeneralTab: View {
                     Text(seconds % 60 == 0 ? String(localized: "\(seconds / 60) min", bundle: .resources) : String(localized: "\(seconds) sec", bundle: .resources)).tag(seconds)
                 }
             } label: { Text("Check GitHub every", bundle: .resources) }
+            Toggle(isOn: binding(\.monitorWhileScreenOff)) {
+                Captioned("Keep monitoring while the screen is off",
+                          caption: "Otherwise checks stop while the display sleeps and catch up when it wakes")
+            }
 
             Section {
                 Stepper(value: binding(\.maxConcurrentLaunches), in: 1...10) {

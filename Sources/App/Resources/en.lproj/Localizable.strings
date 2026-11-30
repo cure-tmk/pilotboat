@@ -123,6 +123,7 @@
 "Instructions sent to the agent" = "Instructions sent to the agent";
 "Keep both" = "Keep both";
 "Keep editing" = "Keep editing";
+"Keep monitoring while the screen is off" = "Keep monitoring while the screen is off";
 "Kept both" = "Kept both";
 "Keychain error: %@" = "Keychain error: %@";
 "Last check" = "Last check";
@@ -191,6 +192,7 @@
 "Orca repository %@ was not found" = "Orca repository %@ was not found";
 "Orca repository (%@)" = "Orca repository (%@)";
 "Orca started the agent as a chat instead of a terminal" = "Orca started the agent as a chat instead of a terminal";
+"Otherwise checks stop while the display sleeps and catch up when it wakes" = "Otherwise checks stop while the display sleeps and catch up when it wakes";
 "Otherwise only requests that arrive from now on are handled, so old requests don't start agents all at once" = "Otherwise only requests that arrive from now on are handled, so old requests don't start agents all at once";
 "Overwrite" = "Overwrite";
 "Overwritten" = "Overwritten";

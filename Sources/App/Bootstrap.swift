@@ -69,8 +69,18 @@ enum Bootstrap {
         // Before onboarding, a tick would set first-launch baselines without the user's carry-over choice.
         if model.onboardingCompleted { await scheduler.start() }
 
-        _ = NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: nil) { _ in
+        let workspace = NSWorkspace.shared.notificationCenter
+        _ = workspace.addObserver(forName: NSWorkspace.didWakeNotification, object: nil, queue: nil) { _ in
             Task { await scheduler.triggerNow() }
+        }
+        let presence: [(Notification.Name, screenOff: Bool?, sessionInactive: Bool?)] = [
+            (NSWorkspace.screensDidSleepNotification, true, nil), (NSWorkspace.screensDidWakeNotification, false, nil),
+            (NSWorkspace.sessionDidResignActiveNotification, nil, true), (NSWorkspace.sessionDidBecomeActiveNotification, nil, false),
+        ]
+        for (name, screenOff, sessionInactive) in presence {
+            _ = workspace.addObserver(forName: name, object: nil, queue: nil) { _ in
+                Task { await model.presenceChanged(screenOff: screenOff, sessionInactive: sessionInactive) }
+            }
         }
         appLogger.info("Started; PATH=\(searchPath.joined(separator: ":"), privacy: .public)")
         return model

@@ -34,6 +34,8 @@ final class AppModel {
     @ObservationIgnored private let settingsSnapshot: SettingsSnapshot
     @ObservationIgnored private var writes: Task<Bool, Never>?
     @ObservationIgnored private var pendingWrites = 0
+    @ObservationIgnored private var screenOff = false
+    @ObservationIgnored private var sessionInactive = false
 
     private(set) var config: Config
     private(set) var status: EngineStatus
@@ -170,6 +172,16 @@ final class AppModel {
     private func pauseMonitoring(until: Date) async {
         await perform { try await engine.pauseMonitoring(until: until) }
         await triggerTick()
+    }
+
+    func presenceChanged(screenOff: Bool? = nil, sessionInactive: Bool? = nil) async {
+        if let screenOff { self.screenOff = screenOff }
+        if let sessionInactive { self.sessionInactive = sessionInactive }
+        if (self.screenOff || self.sessionInactive) && !config.general.monitorWhileScreenOff {
+            await scheduler.stop()
+        } else if onboardingCompleted {
+            await scheduler.start()
+        }
     }
 
     var nextCheckAt: Date? {

@@ -626,4 +626,20 @@ import Testing
         #expect(observed == [.seconds(60), .seconds(120), .seconds(240), .seconds(120)])
         #expect(await h.engine.status.lastError == nil)
     }
+
+    @Test func ticksAgainAfterStopAndStart() async throws {
+        let h = try Harness()
+        let (delays, continuation) = AsyncStream.makeStream(of: Duration.self)
+        let scheduler = Scheduler(engine: h.engine, time: h.clock) { delay in
+            continuation.yield(delay)
+            try await Task.sleep(for: .seconds(3600))
+        }
+        var iterator = delays.makeAsyncIterator()
+        await scheduler.start()
+        _ = await iterator.next()
+        await scheduler.stop()
+        await scheduler.start()
+        #expect(await iterator.next() == .seconds(120))
+        await scheduler.stop()
+    }
 }

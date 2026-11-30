@@ -135,7 +135,7 @@ Single scrollable page of grouped cards; a [Check again] button in the toolbar.
 
 ### 3. Settings — `Settings` scene (⌘,), 4 tabs
 
-- **General**: Start at login; Notifications; Check GitHub every ⟨2 min⟩ (picker: 1, 2, 5, 10, 15 min); Limits group: "Run at most ⟨3⟩ agents at the same time", "Start at most ⟨20⟩ agents per day"; Review requests: "Include requests sent to my teams"; Ignore reviews from: token list (default dependabot[bot]).
+- **General**: Start at login; Notifications; Check GitHub every ⟨2 min⟩ (picker: 1, 2, 5, 10, 15 min); "Keep monitoring while the screen is off" (default off: checks stop while the display sleeps or another user's session is active, and catch up on return); Limits group: "Run at most ⟨3⟩ agents at the same time", "Start at most ⟨20⟩ agents per day"; Review requests: "Include requests sent to my teams"; Ignore reviews from: token list (default dependabot[bot]).
 - **Account**: GitHub sign-in (gh CLI button / PAT field) with scopes note; signed-in state with [Sign out].
 - **Launchers**: list of launchers with [+ ▾] (Orca / Script); Orca form: agent, model, effort (optional), `orca` path (optional), setup hooks for others' PRs / own PRs (Skip / Inherit / Run with captions), activate window toggle; Script form: executable (file picker), default local path, capabilities read-out, [Test] (runs diagnose). Deleting a launcher used by an automation is blocked with a message naming it.
 - **Data**: Export settings… / Import settings… (policy sheet before import, summary after); the configuration folder path.
