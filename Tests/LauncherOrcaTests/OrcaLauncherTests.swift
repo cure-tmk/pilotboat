@@ -64,6 +64,18 @@ let sendCall = ["orca", "terminal", "send", "--terminal", "term_live", "--text",
     #expect(result.workspaceRef == wtId && result.terminalHandle == "term_new" && !result.reusedWorkspace)
 }
 
+@Test func staleBindingFallsBackToCanonicalKey() async throws {
+    let runner = FakeCommandRunner(rules: [(["orca", "repo"], repoList), (["orca", "repo"], repoList), (["orca", "repo"], repoList), (["git"], gitStatus(0)),
+                                           (["orca", "worktree", "create"], ok(#"{"launch":\#(launchJSON())}"#))])
+    let result = try await OrcaLauncher(runner: runner).launch(request(.alwaysNew, binding: "gone"))
+    #expect(runner.argv.last == createReview + ["--json"])
+    #expect(result.workspaceRef == wtId)
+
+    let other = ok(#"{"repos":[{"id":"x","path":"/x","displayName":"x","gitRemoteIdentity":{"canonicalKey":"github.com/o/other"}}]}"#)
+    let none = FakeCommandRunner(rules: [(["orca", "repo"], other), (["orca", "repo"], other)])
+    await #expect(throws: OrcaLauncherError.repoNotFound("gone")) { try await OrcaLauncher(runner: none).launch(request(.alwaysNew, binding: "gone")) }
+}
+
 @Test func alwaysNewFallsBackToWorktreeIdAndRequiresOne() async throws {
     let fallback = FakeCommandRunner(rules: [(["orca", "repo"], repoList), (["git"], gitStatus(0)),
         (["orca", "worktree", "create"], ok(#"{"worktree":{"id":"wt-from-create"},"launch":\#(launchJSON(worktreeId: nil))}"#))])
@@ -199,9 +211,9 @@ func createPathRules(created: CommandResult, createResponse: CommandResult = ok(
     #expect(runner.argv.prefix(3) == [["orca", "worktree", "list", "--json"], ["orca", "repo", "list", "--json"], ["git", "-C", "/src/r", "fetch", "origin", "feature/x"]])
     #expect(result.workspaceRef == wtId && result.terminalHandle == "term_new")
 
-    let missing = FakeCommandRunner(rules: [(["orca", "worktree", "list"], ok(#"{"worktrees":[]}"#)), (["orca", "repo"], ok(#"{"repos":[]}"#))])
+    let missing = FakeCommandRunner(rules: [(["orca", "worktree", "list"], ok(#"{"worktrees":[]}"#)), (["orca", "repo"], ok(#"{"repos":[]}"#)), (["orca", "repo"], ok(#"{"repos":[]}"#))])
     await #expect(throws: OrcaLauncherError.repoNotFound(repoId)) { try await OrcaLauncher(runner: missing).launch(request(.reuseOrCreate)) }
-    #expect(missing.calls.count == 2)
+    #expect(missing.calls.count == 3)
 }
 
 @Test func createPathFastForwardFailureSurfacesGitError() async throws {

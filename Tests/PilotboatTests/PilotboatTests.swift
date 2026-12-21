@@ -88,12 +88,14 @@ private func review(_ login: String, at: Date) -> Event {
 }
 
 @Suite struct OrcaBindingTests {
-    @Test func bindsUnboundRepositoriesByCanonicalKey() {
-        let bound = Repository(fullName: "o/bound", launcherBindings: ["orca": "x"])
+    @Test func bindsUnboundAndStaleRepositoriesByCanonicalKey() {
+        let bound = Repository(fullName: "o/bound", launcherBindings: ["orca": "2"])
+        let stale = Repository(fullName: "o/stale", launcherBindings: ["orca": "gone"])
         let open = Repository(fullName: "O/Api")
         let repos = [OrcaRepo(id: "1", path: "/a", displayName: "api", canonicalKey: "github.com/o/api"),
-                     OrcaRepo(id: "2", path: "/b", displayName: "bound", canonicalKey: "github.com/o/bound")]
-        #expect(OrcaLinker.bindings(for: [bound, open], launcherId: "orca", orcaRepos: repos) == [open.id: "1"])
+                     OrcaRepo(id: "2", path: "/b", displayName: "bound", canonicalKey: "github.com/o/other"),
+                     OrcaRepo(id: "3", path: "/c", displayName: "stale", canonicalKey: "github.com/o/stale")]
+        #expect(OrcaLinker.bindings(for: [bound, stale, open], launcherId: "orca", orcaRepos: repos) == [open.id: "1", stale.id: "3"])
     }
 }
 

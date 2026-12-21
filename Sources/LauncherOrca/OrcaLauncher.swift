@@ -59,12 +59,21 @@ public struct OrcaLauncher: Launcher {
         let s = try settings(request.launcherSettings)
         guard !s.agent.isEmpty else { throw OrcaLauncherError.agentNotConfigured }
         guard let repoId = request.repository.launcherBinding else { throw OrcaLauncherError.notBound(request.repository.fullName) }
-        let flow = Flow(cli: cli(s), git: Git(runner: runner), sleep: sleep, s: s, pr: pr, repoId: repoId, request: request,
-                        retry: request.retryToken.flatMap(RetryToken.init(stored:)))
-        switch request.workspacePolicy {
-        case .alwaysNew: return try await flow.alwaysNew()
-        case .reuseOrCreate: return try await flow.reuseOrCreate()
-        case .reusePrevious: return try await flow.reusePrevious()
+        func run(_ repoId: String) async throws -> LaunchResult {
+            let flow = Flow(cli: cli(s), git: Git(runner: runner), sleep: sleep, s: s, pr: pr, repoId: repoId, request: request,
+                            retry: request.retryToken.flatMap(RetryToken.init(stored:)))
+            switch request.workspacePolicy {
+            case .alwaysNew: return try await flow.alwaysNew()
+            case .reuseOrCreate: return try await flow.reuseOrCreate()
+            case .reusePrevious: return try await flow.reusePrevious()
+            }
+        }
+        do { return try await run(repoId) } catch OrcaLauncherError.repoNotFound(let stale) {
+            // Removing and re-adding a repo in Orca gives it a new id; every flow throws this before creating anything.
+            let repo = request.repository
+            guard let match = try await cli(s).repos().first(where: { $0.fullName(host: repo.host)?.lowercased() == repo.fullName.lowercased() }),
+                  match.id != stale else { throw OrcaLauncherError.repoNotFound(stale) }
+            return try await run(match.id)
         }
     }
 

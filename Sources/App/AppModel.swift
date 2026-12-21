@@ -79,7 +79,11 @@ final class AppModel {
             if config.general.notificationsEnabled { Notifier.shared.postApproval(run, ruleName: config.rule(id: run.ruleId)?.name ?? run.ruleId) }
         case .runFailed(let run):
             if config.general.notificationsEnabled { Notifier.shared.postFailure(run) }
-        case .runLaunched, .runHeld:
+        case .runLaunched:
+            // The launcher falls back past a stale binding; fresh repos let bindAll persist the id it found.
+            orca.refresh()
+            await orca.bindAll()
+        case .runHeld:
             break
         }
     }
@@ -149,7 +153,7 @@ final class AppModel {
         if pendingWrites == 0 { apply(latest) }
         guard succeeded else { return false }
         if before.launchers != after.launchers { orca.refresh() }
-        if !Set(after.repositories.map(\.id)).subtracting(before.repositories.map(\.id)).isEmpty { await orca.repositoriesAdded() }
+        if !Set(after.repositories.map(\.id)).subtracting(before.repositories.map(\.id)).isEmpty { await orca.bindAll() }
         return true
     }
 

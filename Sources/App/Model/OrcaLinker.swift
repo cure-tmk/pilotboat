@@ -27,7 +27,7 @@ final class OrcaLinker {
 
     func refresh() { cache = [:] }
 
-    /// Fills missing bindings for `launcherId` from Orca repos whose canonical key is `host/fullName`. Returns how many were bound.
+    /// Fills missing or stale bindings for `launcherId` from Orca repos whose canonical key is `host/fullName`. Returns how many were bound.
     @discardableResult
     func bind(launcherId: LauncherID, reportErrors: Bool = true) async -> Int {
         guard let model else { return 0 }
@@ -46,8 +46,8 @@ final class OrcaLinker {
         return bindings.count
     }
 
-    /// Called by the model after repositories were added; links them to every Orca launcher without surfacing errors.
-    func repositoriesAdded() async {
+    /// Links repositories to every Orca launcher without surfacing errors.
+    func bindAll() async {
         for launcher in model?.config.launchers(ofType: OrcaLauncher.typeID) ?? [] {
             await bind(launcherId: launcher.id, reportErrors: false)
         }
@@ -55,7 +55,9 @@ final class OrcaLinker {
 
     nonisolated static func bindings(for repositories: [Repository], launcherId: LauncherID, orcaRepos: [OrcaRepo]) -> [UUID: String] {
         var result: [UUID: String] = [:]
-        for repo in repositories where repo.launcherBindings[launcherId] == nil {
+        let known = Set(orcaRepos.map(\.id))
+        // A repo removed and re-added in Orca gets a new id, leaving the old binding stale.
+        for repo in repositories where repo.launcherBindings[launcherId].map({ !known.contains($0) }) ?? true {
             if let match = orcaRepos.first(where: { $0.fullName(host: repo.host)?.lowercased() == repo.fullName.lowercased() }) {
                 result[repo.id] = match.id
             }
